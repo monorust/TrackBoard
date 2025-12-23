@@ -1,0 +1,48 @@
+services:
+  backend:
+    build: ./backend
+    container_name: device-monitoring-backend
+    expose:
+      - "8000"
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - app-network
+    volumes:
+      - database_data:/app/database
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 128M
+
+  frontend:
+    build: ./frontend
+    container_name: device-monitoring-frontend
+    ports:
+      - "80:80"
+    environment:
+      - REACT_APP_API_BASE_URL=/api
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+        reservations:
+          memory: 32M
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  backend_cache:
+  database_data:
